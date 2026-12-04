@@ -115,8 +115,8 @@
 <div class="toast" id="toast"></div>
 <script>
 // Điền Project URL và anon/public key của Supabase vào 2 dòng dưới.
-const SUPABASE_URL='YOUR_SUPABASE_PROJECT_URL';
-const SUPABASE_ANON_KEY='YOUR_SUPABASE_ANON_KEY';
+const SUPABASE_URL='https://ymozbkrlvwbmvmpavlxj.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_FvcUFQ0JClqcx1TNLnRI9g_eCWs0_Ql';
 const supabaseReady=()=>window.supabase && SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('YOUR_') && SUPABASE_ANON_KEY.length>20 && !SUPABASE_ANON_KEY.includes('YOUR_');
 const sb=supabaseReady()?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 const KEY='chung_finance_v1';
