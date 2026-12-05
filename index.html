@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>Chung Finance – Quản lý tài chính</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f4f5fa;--card:#fff;--ink:#0f172a;--muted:#64748b;--line:#e6e9f2;--brand:#5b5ef4;--brand-d:#4338ca;--brand-l:#eceeff;--green:#059669;--green-l:#d9f7ea;--red:#e11d48;--red-l:#ffe4ea;--amber:#d97706;--amber-l:#fff0d1;--sky:#0284c7;--sky-l:#dff3ff;--r:18px;--shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.05)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.i.sm{width:16px;height:16px}.i.lg{width:24px;height:24px}
+.shell{min-height:100vh}
+.side{display:none}
+.mtop{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:#ffffffd9;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;letter-spacing:-.3px}
+.logo-mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--brand),#8b5cf6);display:grid;place-items:center;color:#fff}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);font-weight:600}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--amber)}
+.main{padding:18px 16px 110px;max-width:1040px;margin:auto}
+.page{display:none}.page.active{display:block}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 16px}
+.ph h1{font-size:22px;margin:0;letter-spacing:-.5px;font-weight:800}.ph p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.sh{display:flex;align-items:center;justify-content:space-between;margin:26px 0 12px}.sh h2{font-size:15px;margin:0;font-weight:700}.sh a{font-size:12px;color:var(--brand);font-weight:600;cursor:pointer}
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:22px;color:#fff;background:radial-gradient(120% 140% at 100% 0%,#6d5ff7 0%,transparent 55%),linear-gradient(145deg,#0f172a,#1e1b4b);box-shadow:0 16px 40px rgba(67,56,202,.28)}
+.hero::after{content:"";position:absolute;right:-50px;bottom:-70px;width:200px;height:200px;border-radius:50%;border:34px solid #ffffff10}
+.hero small{color:#c7cdf5;font-size:12px;font-weight:500}.hero .big{font-size:34px;font-weight:800;letter-spacing:-1.2px;margin:6px 0 2px;overflow-wrap:anywhere}
+.hero .sub{color:#aab2e8;font-size:12px}
+.hero-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px;position:relative;z-index:1}
+.hmini{background:#ffffff14;border:1px solid #ffffff1c;border-radius:14px;padding:11px;min-width:0}
+.hmini span{display:flex;align-items:center;gap:6px;font-size:11px;color:#c7cdf5;font-weight:500}.hmini b{display:block;font-size:14px;margin-top:7px;overflow-wrap:anywhere}.hmini em{font-style:normal;font-size:10px;color:#aab2e8}
+.prog{margin-top:16px;position:relative;z-index:1}.prog-top{display:flex;justify-content:space-between;font-size:11px;color:#c7cdf5;margin-bottom:6px}
+.prog-bar{height:7px;background:#ffffff22;border-radius:9px;overflow:hidden}.prog-fill{height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#34d399,#60a5fa);transition:width .6s}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);min-width:0}
+.kpi{display:flex;flex-direction:column;gap:6px}
+.ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex-shrink:0}
+.t-salary,.ico.brand{background:var(--brand-l);color:var(--brand)}.t-remit,.ico.sky{background:var(--sky-l);color:var(--sky)}.t-expense,.ico.red{background:var(--red-l);color:var(--red)}.t-income,.ico.green{background:var(--green-l);color:var(--green)}.ico.amber{background:var(--amber-l);color:var(--amber)}
+.lbl{font-size:12px;color:var(--muted);font-weight:500}.val{font-size:19px;font-weight:800;letter-spacing:-.5px;overflow-wrap:anywhere}.note{font-size:11px;color:var(--muted)}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.qa{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px;background:var(--card);border:1px solid var(--line);border-radius:16px;font-size:11.5px;font-weight:600;box-shadow:var(--shadow);transition:transform .12s,border-color .12s}
+.qa:hover{transform:translateY(-2px);border-color:var(--brand)}
+.two{display:grid;gap:14px}
+.bars{height:170px;display:flex;align-items:end;gap:10px;padding:10px 2px 0;border-bottom:1px solid var(--line);margin-bottom:26px}
+.bc{flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;position:relative}
+.pair{display:flex;align-items:end;gap:4px;height:100%;width:100%;justify-content:center}
+.bar{width:min(20px,42%);min-height:3px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#8b8ef8,var(--brand))}.bar.e{background:linear-gradient(180deg,#fb9bb0,var(--red))}
+.bl{position:absolute;bottom:-22px;font-size:10px;color:var(--muted);font-weight:600}
+.legend{display:flex;gap:16px;font-size:11px;color:var(--muted);font-weight:500}.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}
+.list{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0;padding-bottom:0}.row:first-child{padding-top:0}
+.rm{flex:1;min-width:0}.rm b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rm small{display:block;color:var(--muted);font-size:11px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ra{text-align:right;font-weight:700;font-size:13px;white-space:nowrap}.ra small{display:block;color:var(--muted);font-size:10.5px;font-weight:500;margin-top:3px}
+.acts{display:flex;gap:4px;justify-content:flex-end;margin-top:6px}
+.ib{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:8px;width:28px;height:28px;display:grid;place-items:center;flex-shrink:0}.ib:hover{color:var(--brand);border-color:var(--brand)}.ib.d:hover{color:var(--red);border-color:var(--red)}
+.chip{display:inline-block;background:var(--sky-l);color:var(--sky);font-size:10px;font-weight:700;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:1px}
+.empty{text-align:center;color:var(--muted);padding:28px 8px;font-size:12.5px}.empty .i{width:34px;height:34px;opacity:.4;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;color:var(--muted);font-weight:600;font-size:11px;padding:0 6px 8px}td{padding:10px 6px;border-top:1px solid var(--line)}td:not(:first-child),th:not(:first-child){text-align:right}.tw{overflow-x:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:12px;padding:10px 15px;font-weight:700;font-size:13px;background:var(--brand);color:#fff;box-shadow:0 6px 16px rgba(91,94,244,.28)}.btn:hover{background:var(--brand-d)}
+.btn.s{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}.btn.s:hover{border-color:var(--brand);color:var(--brand);background:#fff}
+.btn.danger{color:var(--red)}.btn.danger:hover{color:#fff;background:var(--red);border-color:var(--red)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filters select,.filters input,.field input,.field select,.inl input{border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 12px;outline:none}
+.field input,.field select{width:100%}
+.field input:focus,.field select:focus,.filters input:focus,.filters select:focus,.inl input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-l)}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:12px;font-weight:600;color:var(--muted)}
+.hint{font-size:11.5px;color:var(--sky);font-weight:600;background:var(--sky-l);padding:8px 10px;border-radius:9px}
+.inl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#f0f2f8;padding:4px;border-radius:13px}
+.seg button{border:0;background:transparent;border-radius:10px;padding:9px 2px;font-size:11.5px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px}.seg button.on{background:#fff;color:var(--brand);box-shadow:0 2px 8px rgba(15,23,42,.1)}
+.modal{position:fixed;inset:0;background:#0f172a8c;backdrop-filter:blur(3px);z-index:30;display:none;align-items:end;justify-content:center}.modal.show{display:flex}
+.mb{background:#fff;width:min(520px,100%);max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.mh h3{margin:0;font-size:17px;font-weight:800}
+.fa{display:flex;gap:10px;margin-top:18px}.fa .btn{flex:1;padding:12px}
+.sn{font-size:12px;color:var(--muted);line-height:1.7;margin:0 0 12px}
+.tabs{position:fixed;z-index:8;left:0;right:0;bottom:0;background:#ffffffee;backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tabs .in{display:grid;grid-template-columns:repeat(5,1fr);max-width:600px;margin:auto}
+.tab{border:0;background:none;color:#94a3b8;font-size:10.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;border-radius:12px}.tab.on{color:var(--brand)}
+.auth{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;background:radial-gradient(90% 70% at 90% 0%,#6d5ff7 0%,transparent 60%),linear-gradient(160deg,#0f172a,#1e1b4b)}
+.ac{width:min(410px,100%);background:#fff;border-radius:24px;padding:28px 24px;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.ac h2{font-size:21px;font-weight:800;letter-spacing:-.5px;margin:18px 0 4px}.ac p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.6}.ac .field{margin-top:14px}
+.ac .btn{width:100%;margin-top:18px;padding:13px}.alinks{display:flex;justify-content:space-between;margin-top:14px}.alinks button{border:0;background:none;color:var(--brand);font-weight:600;font-size:12px;padding:0}
+.ast{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5;min-height:16px}
+.toast{position:fixed;z-index:60;left:50%;bottom:92px;transform:translate(-50%,10px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:900px){
+ .mtop,.tabs{display:none}
+ .side{display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;width:244px;background:#fff;border-right:1px solid var(--line);padding:22px 16px;z-index:7}
+ .side .logo{padding:0 8px 24px}.nav{display:flex;flex-direction:column;gap:4px}
+ .nb{display:flex;align-items:center;gap:12px;border:0;background:none;padding:11px 12px;border-radius:12px;font-weight:600;color:var(--muted);text-align:left}.nb:hover{background:#f4f5fa}.nb.on{background:var(--brand-l);color:var(--brand)}
+ .sfoot{margin-top:auto;padding:12px;background:#f7f8fc;border-radius:14px}.sfoot .sync{margin-bottom:8px}.sfoot b{display:block;font-size:12px;overflow-wrap:anywhere}
+ .main{margin-left:244px;max-width:none;padding:30px 36px 50px}.main>.page{max-width:1000px;margin:auto}
+ .grid.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.two{grid-template-columns:1.15fr .85fr}.modal{align-items:center}.mb{border-radius:24px}.hero .big{font-size:42px}
+}
+@media(max-width:380px){.hero-grid{gap:6px}.hmini{padding:9px 7px}.hmini b{font-size:12px}.fg{grid-template-columns:1fr}.field.full{grid-column:auto}.hero .big{font-size:28px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></symbol>
+<symbol id="bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+<symbol id="cash" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol>
+<symbol id="history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="plusc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></symbol>
+<symbol id="sliders" viewBox="0 0 24 24"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></symbol>
+<symbol id="wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/></symbol>
+<symbol id="dl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+<symbol id="ul" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+<symbol id="swap" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+<symbol id="inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></symbol>
+<symbol id="logo" viewBox="0 0 24 24"><path d="M12 2 3 7v6c0 5 3.8 8.4 9 9 5.2-.6 9-4 9-9V7z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+</defs></svg>
+
+<div class="shell">
+<aside class="side">
+ <div class="logo"><span class="logo-mark"><svg class="i"><use href="#logo"/></svg></span>Chung Finance</div>
+ <nav class="nav">
+  <button class="nb on" data-tab="dashboard" onclick="switchTab('dashboard')"><svg class="i"><use href="#home"/></svg>Tổng quan</button>
+  <button class="nb" data-tab="remit" onclick="switchTab('remit')"><svg class="i"><use href="#send"/></svg>Gửi về Việt Nam</button>
+  <button class="nb" data-tab="expenses" onclick="switchTab('expenses')"><svg class="i"><use href="#bag"/></svg>Chi tiêu</button>
+  <button class="nb" data-tab="salary" onclick="switchTab('salary')"><svg class="i"><use href="#cash"/></svg>Lương</button>
+  <button class="nb" data-tab="history" onclick="switchTab('history')"><svg class="i"><use href="#history"/></svg>Lịch sử</button>
+  <button class="nb" data-tab="settings" onclick="switchTab('settings')"><svg class="i"><use href="#sliders"/></svg>Cài đặt & tỷ giá</button>
+ </nav>
+ <div class="sfoot"><div class="sync"><i class="sdot"></i><span class="slabel">Chưa kết nối</span></div><b class="semail">Chưa đăng nhập</b></div>
+</aside>
+<header class="mtop"><div class="logo"><span class="logo-mark"><svg class="i"><use href="#logo"/></svg></span>Chung Finance</div><div style="display:flex;align-items:center;gap:12px"><div class="sync"><i class="sdot"></i><span class="slabel">Chưa kết nối</span></div><button class="ib" onclick="switchTab('settings')" aria-label="Cài đặt"><svg class="i sm"><use href="#sliders"/></svg></button></div></header>
+
+<main class="main">
+ <section id="dashboard" class="page active">
+  <div class="ph"><div><h1>Xin chào 👋</h1><p id="todayLabel"></p></div><button class="btn" onclick="openTransaction('remit')"><svg class="i sm"><use href="#plus"/></svg>Ghi giao dịch</button></div>
+  <div class="hero">
+   <small>Số dư ước tính</small><div class="big" id="netWorth">0 ₩</div><div class="sub" id="netWorthVnd">≈ 0 ₫</div>
+   <div class="prog"><div class="prog-top"><span>Đã gửi về Việt Nam</span><span id="xpPct">0% thu nhập</span></div><div class="prog-bar"><div class="prog-fill" id="xpFill"></div></div></div>
+   <div class="hero-grid">
+    <div class="hmini"><span><svg class="i sm"><use href="#cash"/></svg>Tổng lương</span><b id="topSalary">0 ₩</b><em id="topSalaryVnd">0 ₫</em></div>
+    <div class="hmini"><span><svg class="i sm"><use href="#send"/></svg>Đã gửi về</span><b id="topSent">0 ₩</b><em id="topSentVnd">0 ₫</em></div>
+    <div class="hmini"><span><svg class="i sm"><use href="#bag"/></svg>Đã chi tiêu</span><b id="topSpent">0 ₩</b><em id="topSpentVnd">0 ₫</em></div>
+   </div>
+  </div>
+  <div class="sh"><h2>Thêm nhanh</h2></div>
+  <div class="quick">
+   <button class="qa" onclick="openTransaction('remit')"><span class="ico sky"><svg class="i"><use href="#send"/></svg></span>Gửi tiền</button>
+   <button class="qa" onclick="openTransaction('expense')"><span class="ico red"><svg class="i"><use href="#bag"/></svg></span>Chi tiêu</button>
+   <button class="qa" onclick="openTransaction('salary')"><span class="ico brand"><svg class="i"><use href="#cash"/></svg></span>Thêm lương</button>
+   <button class="qa" onclick="openTransaction('income')"><span class="ico green"><svg class="i"><use href="#plusc"/></svg></span>Thu khác</button>
+  </div>
+  <div class="sh"><h2>Chỉ số chính</h2></div>
+  <div class="grid g4">
+   <div class="card kpi"><span class="ico brand"><svg class="i"><use href="#wallet"/></svg></span><span class="lbl">Số dư ước tính</span><span class="val" id="statBalance">0 ₩</span></div>
+   <div class="card kpi"><span class="ico sky"><svg class="i"><use href="#send"/></svg></span><span class="lbl">Tổng gửi về VN</span><span class="val pos" id="statRemit">0 ₩</span><span class="note" id="statRemitVnd">0 ₫</span></div>
+   <div class="card kpi"><span class="ico red"><svg class="i"><use href="#down"/></svg></span><span class="lbl">Chi tiêu tháng này</span><span class="val neg" id="statExpense">0 ₩</span><span class="note" id="statExpenseVnd">0 ₫</span></div>
+   <div class="card kpi"><span class="ico amber"><svg class="i"><use href="#swap"/></svg></span><span class="lbl">Tỷ giá tháng này</span><span class="val" id="statRate">0</span><span class="note">1 ₩ = ? ₫</span></div>
+  </div>
+  <div class="two">
+   <div><div class="sh"><h2>Dòng tiền 6 tháng</h2><span class="note">KRW</span></div><div class="card"><div class="bars" id="chart"></div><div class="legend"><span><i style="background:var(--brand)"></i>Lương</span><span><i style="background:var(--red)"></i>Chi tiêu</span></div></div></div>
+   <div><div class="sh"><h2>Giao dịch gần đây</h2><a onclick="switchTab('history')">Xem tất cả</a></div><div class="card"><div class="list" id="recentList"></div></div></div>
+  </div>
+ </section>
+
+ <section id="remit" class="page">
+  <div class="ph"><div><h1>Gửi về Việt Nam</h1><p>Mỗi lần gửi có tỷ giá riêng theo từng tháng</p></div><button class="btn" onclick="openTransaction('remit')"><svg class="i sm"><use href="#plus"/></svg>Thêm khoản gửi</button></div>
+  <div class="grid g4">
+   <div class="card kpi"><span class="lbl">Tổng đã gửi (KRW)</span><span class="val pos" id="remitTotalKrw">0 ₩</span></div>
+   <div class="card kpi"><span class="lbl">Tổng nhận (VND)</span><span class="val" id="remitTotalVnd">0 ₫</span></div>
+   <div class="card kpi"><span class="lbl">Tỷ giá trung bình</span><span class="val" id="remitAvgRate">0</span><span class="note">Bình quân gia quyền</span></div>
+   <div class="card kpi"><span class="lbl">Số lần gửi</span><span class="val" id="remitCount">0</span></div>
+  </div>
+  <div class="sh"><h2>Tổng hợp theo tháng</h2></div>
+  <div class="card tw"><table><thead><tr><th>Tháng</th><th>Đã gửi (₩)</th><th>Nhận (₫)</th><th>Tỷ giá TB</th></tr></thead><tbody id="remitMonths"></tbody></table></div>
+  <div class="sh"><h2>Theo người nhận</h2></div><div class="grid g4" id="recipientCards"></div>
+  <div class="sh"><h2>Lịch sử gửi tiền</h2></div>
+  <div class="card"><div class="filters"><select id="remitFilter" onchange="renderRemit()"><option value="">Tất cả người nhận</option><option>Mẹ</option><option>Anh</option><option>Bạn vay</option><option>Khác</option></select><input type="month" id="remitMonthFilter" onchange="renderRemit()"></div><div class="list" id="remitList"></div></div>
+ </section>
+
+ <section id="expenses" class="page">
+  <div class="ph"><div><h1>Chi tiêu</h1><p>Theo dõi chi tiêu hằng ngày</p></div><button class="btn" onclick="openTransaction('expense')"><svg class="i sm"><use href="#plus"/></svg>Thêm chi tiêu</button></div>
+  <div class="grid"><div class="card kpi"><span class="lbl">Chi tiêu tháng này</span><span class="val neg" id="expenseMonthKrw">0 ₩</span></div><div class="card kpi"><span class="lbl">Tất cả chi tiêu (VND)</span><span class="val" id="expenseAllVnd">0 ₫</span></div></div>
+  <div class="sh"><h2>Danh sách</h2></div>
+  <div class="card"><div class="filters"><input type="month" id="expenseMonthFilter" onchange="renderExpenses()"><select id="expenseCurrencyFilter" onchange="renderExpenses()"><option value="">Mọi loại tiền</option><option value="KRW">KRW</option><option value="VND">VND</option></select></div><div class="list" id="expenseList"></div></div>
+ </section>
+
+ <section id="salary" class="page">
+  <div class="ph"><div><h1>Lương tháng</h1><p>Lịch sử thu nhập từ lương</p></div><button class="btn" onclick="openTransaction('salary')"><svg class="i sm"><use href="#plus"/></svg>Thêm lương</button></div>
+  <div class="grid"><div class="card kpi"><span class="lbl">Tổng lương đã nhận</span><span class="val pos" id="salaryTotal">0 ₩</span></div><div class="card kpi"><span class="lbl">Trung bình / tháng</span><span class="val" id="salaryAverage">0 ₩</span></div></div>
+  <div class="sh"><h2>Lịch sử lương</h2></div><div class="card"><div class="list" id="salaryList"></div></div>
+ </section>
+
+ <section id="history" class="page">
+  <div class="ph"><div><h1>Lịch sử giao dịch</h1><p>Toàn bộ khoản thu chi</p></div><button class="btn s" onclick="exportCSV()"><svg class="i sm"><use href="#dl"/></svg>Xuất CSV</button></div>
+  <div class="card"><div class="filters"><select id="historyType" onchange="renderHistory()"><option value="">Tất cả giao dịch</option><option value="salary">Lương</option><option value="remit">Gửi tiền</option><option value="expense">Chi tiêu</option><option value="income">Thu khác</option></select><input type="month" id="historyMonth" onchange="renderHistory()"></div><div class="list" id="historyList"></div></div>
+  <div class="sh"><h2>Sao lưu dữ liệu</h2></div>
+  <div class="card"><p class="sn">Dữ liệu đồng bộ lên tài khoản và lưu bản sao trên thiết bị. Nên xuất JSON định kỳ để an toàn hơn.</p><div class="inl" style="margin:0"><button class="btn s" onclick="exportJSON()"><svg class="i sm"><use href="#dl"/></svg>Sao lưu JSON</button><button class="btn s" onclick="$('importFile').click()"><svg class="i sm"><use href="#ul"/></svg>Nhập bản sao lưu</button><input id="importFile" type="file" accept="application/json" hidden onchange="importJSON(event)"></div></div>
+ </section>
+
+ <section id="settings" class="page">
+  <div class="ph"><div><h1>Cài đặt & tỷ giá</h1><p>Quản lý tỷ giá theo từng tháng</p></div></div>
+  <div class="card"><div class="field"><label>Tỷ giá mặc định: 1 KRW = bao nhiêu VND (dùng khi tháng chưa có tỷ giá riêng)</label><input id="rateInput" type="number" min="0.01" step="any" placeholder="Ví dụ: 18"></div><div class="inl"><button class="btn" onclick="saveRate()">Lưu tỷ giá mặc định</button></div></div>
+  <div class="sh"><h2>Tỷ giá theo tháng</h2></div>
+  <div class="card"><p class="sn">Mỗi tháng một tỷ giá. Khoản gửi về tự lấy tỷ giá của tháng khi bạn thêm, và bạn vẫn sửa riêng được từng lần gửi. Lương, chi tiêu và thu khác quy đổi theo tỷ giá của tháng phát sinh.</p>
+   <div class="inl" style="margin:0 0 6px"><input type="month" id="mrMonth"><input type="number" id="mrRate" min="0.01" step="any" placeholder="Tỷ giá" style="width:130px"><button class="btn" onclick="saveMonthRate()"><svg class="i sm"><use href="#plus"/></svg>Lưu</button></div>
+   <div class="list" id="mrList" style="margin-top:12px"></div></div>
+  <div class="sh"><h2>Tài khoản</h2></div>
+  <div class="card"><div class="lbl">Đang đăng nhập</div><div class="val semail" style="font-size:15px;margin:6px 0 12px">Chưa đăng nhập</div><button class="btn s danger" onclick="signOut()"><svg class="i sm"><use href="#out"/></svg>Đăng xuất</button></div>
+  <div class="sh"><h2>Quản lý dữ liệu</h2></div>
+  <div class="card"><p class="sn">Xóa toàn bộ giao dịch trên thiết bị và trên đám mây của tài khoản này. Không thể hoàn tác nếu chưa sao lưu.</p><button class="btn s danger" onclick="clearData()"><svg class="i sm"><use href="#trash"/></svg>Xóa toàn bộ dữ liệu</button></div>
+ </section>
+</main>
+
+<nav class="tabs"><div class="in">
+ <button class="tab on" data-tab="dashboard" onclick="switchTab('dashboard')"><svg class="i"><use href="#home"/></svg>Tổng quan</button>
+ <button class="tab" data-tab="remit" onclick="switchTab('remit')"><svg class="i"><use href="#send"/></svg>Gửi về</button>
+ <button class="tab" data-tab="expenses" onclick="switchTab('expenses')"><svg class="i"><use href="#bag"/></svg>Chi tiêu</button>
+ <button class="tab" data-tab="salary" onclick="switchTab('salary')"><svg class="i"><use href="#cash"/></svg>Lương</button>
+ <button class="tab" data-tab="history" onclick="switchTab('history')"><svg class="i"><use href="#history"/></svg>Lịch sử</button>
+</div></nav>
+</div>
+
+<div class="auth" id="authScreen"><div class="ac">
+ <span class="logo-mark" style="width:46px;height:46px;border-radius:14px"><svg class="i lg"><use href="#logo"/></svg></span>
+ <h2 id="authTitle">Đăng nhập</h2><p id="authDescription">Đăng nhập để đồng bộ dữ liệu tài chính trên mọi thiết bị.</p>
+ <form id="authForm">
+  <div class="field"><label>Email</label><input id="authEmail" type="email" required autocomplete="email" placeholder="you@example.com"></div>
+  <div class="field"><label>Mật khẩu</label><input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Ít nhất 6 ký tự"></div>
+  <div class="field" id="authConfirmField" style="display:none"><label>Nhập lại mật khẩu</label><input id="authConfirm" type="password" minlength="6" autocomplete="new-password"></div>
+  <button class="btn" id="authSubmit" type="submit">Đăng nhập</button>
+ </form>
+ <div class="alinks"><button id="authToggle" type="button" onclick="toggleAuthMode()">Tạo tài khoản mới</button><button type="button" onclick="forgotPassword()">Quên mật khẩu?</button></div>
+ <div class="ast" id="authStatus"></div>
+</div></div>
+
+<div class="modal" id="transactionModal" onclick="if(event.target===this)closeModal()"><div class="mb">
+ <div class="mh"><h3 id="modalTitle">Thêm giao dịch</h3><button class="ib" onclick="closeModal()" aria-label="Đóng"><svg class="i sm"><use href="#x"/></svg></button></div>
+ <form id="transactionForm">
+  <input type="hidden" id="editId"><input type="hidden" id="typeSelect" value="remit">
+  <div class="seg" id="typeSeg">
+   <button type="button" data-t="remit"><svg class="i"><use href="#send"/></svg>Gửi về</button>
+   <button type="button" data-t="expense"><svg class="i"><use href="#bag"/></svg>Chi tiêu</button>
+   <button type="button" data-t="salary"><svg class="i"><use href="#cash"/></svg>Lương</button>
+   <button type="button" data-t="income"><svg class="i"><use href="#plusc"/></svg>Thu khác</button>
+  </div>
+  <div class="fg" style="margin-top:16px">
+   <div class="field"><label>Ngày</label><input id="dateInput" type="date" required onchange="dateChanged()"></div>
+   <div class="field"><label>Số tiền</label><input id="amountInput" type="number" min="1" step="any" required placeholder="Nhập số tiền" oninput="updateHint()"></div>
+   <div class="field"><label>Loại tiền</label><select id="currencyInput" onchange="updateHint()"><option value="KRW">KRW – Won Hàn</option><option value="VND">VND – Việt Nam đồng</option></select></div>
+   <div class="field" id="recipientField"><label>Người nhận</label><select id="recipientInput"><option>Mẹ</option><option>Anh</option><option>Bạn vay</option><option>Khác</option></select></div>
+   <div class="field full" id="rateField"><label>Tỷ giá lần gửi này (1 ₩ = ? ₫)</label><input id="rateTxInput" type="number" min="0.01" step="any" oninput="rateTouched=true;updateHint()"></div>
+   <div class="field full" id="rateHintWrap"><div class="hint" id="rateHint"></div></div>
+   <div class="field full" id="categoryField"><label>Danh mục</label><select id="categoryInput"><option>Ăn uống</option><option>Nhà ở / tiền phòng</option><option>Đi lại</option><option>Mua sắm</option><option>Điện thoại</option><option>Sức khỏe</option><option>Giải trí</option><option>Khác</option></select></div>
+   <div class="field full" id="salaryMonthField"><label>Tháng lương</label><input id="salaryMonthInput" type="month"></div>
+   <div class="field full"><label>Ghi chú</label><input id="noteInput" maxlength="120" placeholder="Nội dung giao dịch (không bắt buộc)"></div>
+  </div>
+  <div class="fa"><button type="button" class="btn s" onclick="closeModal()">Hủy</button><button type="submit" class="btn">Lưu giao dịch</button></div>
+ </form>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const SUPABASE_URL='https://ymozbkrlvwbmvmpavlxj.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_FvcUFQ0JClqcx1TNLnRI9g_eCWs0_Ql';
+const sb=(window.supabase&&SUPABASE_URL.startsWith('https://')&&SUPABASE_ANON_KEY.length>20)?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+const KEY='chung_finance_v2';
+let state=loadState(),currentUser=null,authMode='login',isCloudLoading=false,rateTouched=false;
+function loadState(){try{const s=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('chung_finance_v1'));return{transactions:s.transactions||[],rate:Number(s.rate)||18,rates:s.rates||{}}}catch(e){return{transactions:[],rate:18,rates:{}}}}
+const ic=(n,c='')=>`<svg class="i ${c}"><use href="#${n}"/></svg>`;
+function setSync(text,ok=false){document.querySelectorAll('.slabel').forEach(e=>e.textContent=text);document.querySelectorAll('.sdot').forEach(e=>e.style.background=ok?'#10b981':'#f59e0b')}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));renderAll();if(currentUser&&!isCloudLoading)syncAllToCloud()}
+async function syncAllToCloud(){
+ if(!sb||!currentUser)return;setSync('Đang đồng bộ…');
+ try{
+  const rows=state.transactions.map(t=>({id:t.id,user_id:currentUser.id,type:t.type,date:t.date,amount:Number(t.amount),currency:t.currency,rate:t.rate?Number(t.rate):null,recipient:t.recipient||null,category:t.category||null,salary_month:t.salaryMonth||null,note:t.note||null}));
+  if(rows.length){const{error}=await sb.from('finance_transactions').upsert(rows,{onConflict:'id'});if(error)throw error}
+  const{error}=await sb.from('finance_settings').upsert({user_id:currentUser.id,exchange_rate:Number(state.rate)||18,monthly_rates:state.rates},{onConflict:'user_id'});if(error)throw error;
+  setSync('Đã đồng bộ',true);
+ }catch(e){console.error(e);setSync('Lỗi đồng bộ');toast('Lỗi đồng bộ: '+e.message+' (đã chạy lại setup.sql chưa?)')}
+}
+async function loadCloudData(){
+ if(!sb||!currentUser)return;isCloudLoading=true;setSync('Đang tải dữ liệu…');
+ try{
+  const[{data:rows,error},{data:st,error:se}]=await Promise.all([
+   sb.from('finance_transactions').select('*').eq('user_id',currentUser.id).order('date',{ascending:false}),
+   sb.from('finance_settings').select('exchange_rate,monthly_rates').eq('user_id',currentUser.id).maybeSingle()]);
+  if(error)throw error;if(se)throw se;
+  if((rows||[]).length===0&&state.transactions.length>0){
+   if(st?.exchange_rate)state.rate=Number(st.exchange_rate);if(st?.monthly_rates&&Object.keys(st.monthly_rates).length)state.rates=st.monthly_rates;
+   localStorage.setItem(KEY,JSON.stringify(state));renderAll();isCloudLoading=false;await syncAllToCloud();return;
+  }
+  state.transactions=(rows||[]).map(r=>({id:r.id,type:r.type,date:r.date,amount:Number(r.amount),currency:r.currency,rate:r.rate?Number(r.rate):undefined,recipient:r.recipient||undefined,category:r.category||undefined,salaryMonth:r.salary_month||undefined,note:r.note||''}));
+  if(st?.exchange_rate)state.rate=Number(st.exchange_rate);state.rates=st?.monthly_rates||{};
+  localStorage.setItem(KEY,JSON.stringify(state));renderAll();setSync('Đã đồng bộ',true);
+ }catch(e){console.error(e);setSync('Lỗi tải dữ liệu');toast('Không tải được dữ liệu: '+e.message)}
+ finally{isCloudLoading=false}
+}
+async function showAppForUser(){$('authScreen').style.display='none';document.querySelectorAll('.semail').forEach(e=>e.textContent=currentUser.email||'Đã đăng nhập');await loadCloudData()}
+async function initAuth(){
+ if(!sb){$('authStatus').textContent='Chưa cấu hình Supabase (URL / anon key).';return}
+ const{data:{session}}=await sb.auth.getSession();
+ if(session){currentUser=session.user;await showAppForUser()}else{$('authScreen').style.display='flex';setSync('Chưa đăng nhập')}
+ sb.auth.onAuthStateChange(async(ev,s)=>{
+  if(s&&(!currentUser||currentUser.id!==s.user.id)){currentUser=s.user;await showAppForUser()}
+  else if(!s){currentUser=null;$('authScreen').style.display='flex';document.querySelectorAll('.semail').forEach(e=>e.textContent='Chưa đăng nhập');setSync('Chưa đăng nhập')}
+ });
+}
+function toggleAuthMode(){
+ authMode=authMode==='login'?'signup':'login';const s=authMode==='signup';
+ $('authTitle').textContent=s?'Tạo tài khoản':'Đăng nhập';
+ $('authDescription').textContent=s?'Tạo tài khoản để lưu dữ liệu riêng tư trên đám mây.':'Đăng nhập để đồng bộ dữ liệu tài chính trên mọi thiết bị.';
+ $('authConfirmField').style.display=s?'flex':'none';$('authConfirm').required=s;
+ $('authPassword').autocomplete=s?'new-password':'current-password';
+ $('authSubmit').textContent=s?'Đăng ký':'Đăng nhập';$('authToggle').textContent=s?'Đã có tài khoản? Đăng nhập':'Tạo tài khoản mới';
+}
+$('authForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!sb)return;
+ const email=$('authEmail').value.trim(),password=$('authPassword').value;
+ $('authSubmit').disabled=true;$('authStatus').textContent='Đang xử lý…';
+ try{
+  if(authMode==='signup'){
+   if(password!==$('authConfirm').value)throw Error('Mật khẩu nhập lại không khớp.');
+   const{data,error}=await sb.auth.signUp({email,password});if(error)throw error;
+   $('authStatus').textContent=data.session?'Đăng ký thành công.':'Đăng ký thành công. Kiểm tra email để xác nhận rồi đăng nhập.';
+  }else{const{error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;$('authStatus').textContent='Đăng nhập thành công.'}
+ }catch(err){$('authStatus').textContent=err.message||'Có lỗi xảy ra.'}
+ finally{$('authSubmit').disabled=false}
+});
+async function forgotPassword(){
+ if(!sb)return;const email=$('authEmail').value.trim();if(!email){$('authStatus').textContent='Nhập email trước.';return}
+ const{error}=await sb.auth.resetPasswordForEmail(email);$('authStatus').textContent=error?error.message:'Nếu email tồn tại, hướng dẫn đặt lại mật khẩu sẽ được gửi.'
+}
+async function signOut(){if(!sb||!confirm('Đăng xuất khỏi Chung Finance?'))return;await sb.auth.signOut();currentUser=null;state={transactions:[],rate:18,rates:{}};localStorage.removeItem(KEY);renderAll();$('authScreen').style.display='flex';setSync('Chưa đăng nhập')}
+
+/* ---------- tỷ giá: riêng từng lần > theo tháng > mặc định ---------- */
+const monthKey=d=>String(d||'').slice(0,7);
+function dateNow(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+const curMonth=()=>dateNow().slice(0,7);
+const monthRate=m=>Number(state.rates[m])||state.rate;
+const rateOf=t=>Number(t.rate)||monthRate(monthKey(t.date));
+const toKrw=t=>t.currency==='KRW'?t.amount:t.amount/rateOf(t);
+const toVnd=t=>t.currency==='VND'?t.amount:t.amount*rateOf(t);
+const fmt=(n,c='KRW')=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:0}).format(Math.round(Number(n)||0))+(c==='KRW'?' ₩':' ₫');
+const fmtRate=n=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(Number(n)||0);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const monthName=m=>{const[y,mo]=m.split('-');return mo+'/'+y.slice(2)};
+const isOut=t=>t.type==='expense'||t.type==='remit';
+const ICON={salary:'cash',remit:'send',expense:'bag',income:'plusc'};
+const txLabel=t=>t.type==='salary'?'Lương tháng':t.type==='remit'?'Gửi về · '+(t.recipient||'Khác'):t.type==='expense'?'Chi tiêu · '+(t.category||'Khác'):'Thu nhập khác';
+const txAmount=t=>(isOut(t)?'−':'+')+fmt(t.amount,t.currency);
+const other=t=>t.currency==='KRW'?fmt(toVnd(t),'VND'):fmt(toKrw(t));
+const acts=id=>`<div class="acts"><button class="ib" onclick="editTransaction('${esc(id)}')" aria-label="Sửa">${ic('edit','sm')}</button><button class="ib d" onclick="deleteTransaction('${esc(id)}')" aria-label="Xóa">${ic('trash','sm')}</button></div>`;
+function row(t,a=true){
+ const chip=t.type==='remit'?`<span class="chip">@${fmtRate(rateOf(t))}</span>`:'';
+ return `<div class="row"><span class="ico t-${t.type}">${ic(ICON[t.type])}</span><div class="rm"><b>${esc(txLabel(t))}${chip}</b><small>${esc(t.date)}${t.note?' · '+esc(t.note):''}</small></div><div class="ra ${isOut(t)?'neg':'pos'}">${txAmount(t)}<small>≈ ${other(t)}</small>${a?acts(t.id):''}</div></div>`}
+const emptyBox=m=>`<div class="empty">${ic('inbox')}<br>${m}</div>`;
+
+function renderAll(){renderDashboard();renderRemit();renderExpenses();renderSalary();renderHistory();renderRates();$('rateInput').value=state.rate}
+function renderDashboard(){
+ const a=state.transactions,sal=a.filter(t=>t.type==='salary'),rem=a.filter(t=>t.type==='remit'),exp=a.filter(t=>t.type==='expense');
+ const income=sum(a.filter(t=>t.type==='salary'||t.type==='income'),toKrw),sent=sum(rem,toKrw),spent=sum(exp,toKrw),bal=income-sent-spent;
+ $('netWorth').textContent=fmt(bal);$('netWorthVnd').textContent='≈ '+fmt(bal*monthRate(curMonth()),'VND')+' theo tỷ giá tháng này';
+ const pct=income>0?Math.min(100,Math.round(sent/income*100)):0;$('xpPct').textContent=pct+'% thu nhập';$('xpFill').style.width=pct+'%';
+ $('topSalary').textContent=fmt(sum(sal,toKrw));$('topSalaryVnd').textContent=fmt(sum(sal,toVnd),'VND');
+ $('topSent').textContent=fmt(sent);$('topSentVnd').textContent=fmt(sum(rem,toVnd),'VND');
+ $('topSpent').textContent=fmt(spent);$('topSpentVnd').textContent=fmt(sum(exp,toVnd),'VND');
+ $('statBalance').textContent=fmt(bal);$('statRemit').textContent=fmt(sent);$('statRemitVnd').textContent=fmt(sum(rem,toVnd),'VND');
+ const m=curMonth(),exM=exp.filter(t=>monthKey(t.date)===m);
+ $('statExpense').textContent=fmt(sum(exM,toKrw));$('statExpenseVnd').textContent=fmt(sum(exM,toVnd),'VND');
+ $('statRate').textContent=fmtRate(monthRate(m));
+ $('todayLabel').textContent=new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const recent=[...a].sort((x,y)=>(y.date||'').localeCompare(x.date||'')).slice(0,5);
+ $('recentList').innerHTML=recent.length?recent.map(t=>row(t,false)).join(''):emptyBox('Chưa có giao dịch nào.<br>Hãy thêm lương hoặc khoản chi đầu tiên.');
+ renderChart();
+}
+function renderChart(){
+ const months=[],now=new Date();for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}
+ const v=months.map(m=>({m,s:sum(state.transactions.filter(t=>t.type==='salary'&&(t.salaryMonth||monthKey(t.date))===m),toKrw),e:sum(state.transactions.filter(t=>t.type==='expense'&&monthKey(t.date)===m),toKrw)}));
+ const max=Math.max(1,...v.flatMap(x=>[x.s,x.e]));
+ $('chart').innerHTML=v.map(x=>`<div class="bc"><div class="pair"><div class="bar" title="Lương ${fmt(x.s)}" style="height:${Math.max(2,x.s/max*100)}%"></div><div class="bar e" title="Chi tiêu ${fmt(x.e)}" style="height:${Math.max(2,x.e/max*100)}%"></div></div><span class="bl">${monthName(x.m)}</span></div>`).join('');
+}
+function renderRemit(){
+ const a=state.transactions.filter(t=>t.type==='remit'),k=sum(a,toKrw),v=sum(a,toVnd);
+ $('remitTotalKrw').textContent=fmt(k);$('remitTotalVnd').textContent=fmt(v,'VND');$('remitAvgRate').textContent=k?fmtRate(v/k):'0';$('remitCount').textContent=a.length;
+ const ms=[...new Set(a.map(t=>monthKey(t.date)))].sort().reverse();
+ $('remitMonths').innerHTML=ms.length?ms.map(m=>{const l=a.filter(t=>monthKey(t.date)===m),kk=sum(l,toKrw),vv=sum(l,toVnd);return `<tr><td><b>${monthName(m)}</b></td><td>${fmt(kk)}</td><td>${fmt(vv,'VND')}</td><td><b>${fmtRate(kk?vv/kk:0)}</b></td></tr>`}).join(''):`<tr><td colspan="4" class="empty">Chưa có khoản gửi nào.</td></tr>`;
+ $('recipientCards').innerHTML=['Mẹ','Anh','Bạn vay','Khác'].map(n=>{const l=a.filter(t=>(t.recipient||'Khác')===n);return `<div class="card kpi"><span class="lbl">${n}</span><span class="val">${fmt(sum(l,toKrw))}</span><span class="note">${fmt(sum(l,toVnd),'VND')} · ${l.length} lần</span></div>`}).join('');
+ const f=$('remitFilter').value,mf=$('remitMonthFilter').value;
+ const list=a.filter(t=>(!f||t.recipient===f)&&(!mf||monthKey(t.date)===mf)).sort((x,y)=>y.date.localeCompare(x.date));
+ $('remitList').innerHTML=list.length?list.map(t=>row(t)).join(''):emptyBox('Chưa có khoản gửi tiền nào.');
+}
+function renderExpenses(){
+ const a=state.transactions.filter(t=>t.type==='expense'),m=curMonth();
+ $('expenseMonthKrw').textContent=fmt(sum(a.filter(t=>monthKey(t.date)===m),toKrw));$('expenseAllVnd').textContent=fmt(sum(a,toVnd),'VND');
+ const mo=$('expenseMonthFilter').value,cu=$('expenseCurrencyFilter').value;
+ const list=a.filter(t=>(!mo||monthKey(t.date)===mo)&&(!cu||t.currency===cu)).sort((x,y)=>y.date.localeCompare(x.date));
+ $('expenseList').innerHTML=list.length?list.map(t=>row(t)).join(''):emptyBox('Không có khoản chi phù hợp.');
+}
+function renderSalary(){
+ const a=state.transactions.filter(t=>t.type==='salary').sort((x,y)=>(y.salaryMonth||y.date).localeCompare(x.salaryMonth||x.date)),tot=sum(a,toKrw);
+ $('salaryTotal').textContent=fmt(tot);$('salaryAverage').textContent=fmt(a.length?tot/a.length:0);
+ $('salaryList').innerHTML=a.length?a.map(t=>`<div class="row"><span class="ico t-salary">${ic('cash')}</span><div class="rm"><b>Lương ${esc(t.salaryMonth||monthKey(t.date))}</b><small>Nhận ngày ${esc(t.date)}${t.note?' · '+esc(t.note):''}</small></div><div class="ra pos">+${fmt(t.amount,t.currency)}<small>≈ ${other(t)}</small>${acts(t.id)}</div></div>`).join(''):emptyBox('Chưa có lịch sử lương.<br>Nhấn “Thêm lương” để bắt đầu.');
+}
+function renderHistory(){
+ const ty=$('historyType').value,mo=$('historyMonth').value;
+ const list=state.transactions.filter(t=>(!ty||t.type===ty)&&(!mo||monthKey(t.date)===mo)).sort((x,y)=>y.date.localeCompare(x.date));
+ $('historyList').innerHTML=list.length?list.map(t=>row(t)).join(''):emptyBox('Chưa có giao dịch nào.');
+}
+function renderRates(){
+ const ks=Object.keys(state.rates).sort().reverse();
+ $('mrList').innerHTML=ks.length?ks.map(m=>`<div class="row"><span class="ico amber">${ic('cal')}</span><div class="rm"><b>Tháng ${monthName(m)}</b><small>1 ₩ = ${fmtRate(state.rates[m])} ₫</small></div><button class="ib" onclick="editMonthRate('${m}')" aria-label="Sửa">${ic('edit','sm')}</button><button class="ib d" onclick="deleteMonthRate('${m}')" aria-label="Xóa">${ic('trash','sm')}</button></div>`).join(''):emptyBox('Chưa có tỷ giá theo tháng.<br>Tháng nào chưa đặt sẽ dùng tỷ giá mặc định.');
+}
+function saveMonthRate(){const m=$('mrMonth').value,r=Number($('mrRate').value);if(!m||!r||r<=0){toast('Chọn tháng và nhập tỷ giá hợp lệ');return}state.rates[m]=r;$('mrRate').value='';save();toast('Đã lưu tỷ giá tháng '+monthName(m))}
+function editMonthRate(m){$('mrMonth').value=m;$('mrRate').value=state.rates[m];$('mrRate').focus()}
+function deleteMonthRate(m){if(!confirm('Xóa tỷ giá tháng '+monthName(m)+'?'))return;delete state.rates[m];save()}
+function switchTab(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.tab,.nb').forEach(t=>t.classList.toggle('on',t.dataset.tab===id));window.scrollTo({top:0,behavior:'smooth'});if(id==='settings'){$('rateInput').value=state.rate;if(!$('mrMonth').value)$('mrMonth').value=curMonth()}}
+
+/* ---------- form ---------- */
+function setType(t){
+ $('typeSelect').value=t;document.querySelectorAll('#typeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ const r=t==='remit'?'flex':'none';$('recipientField').style.display=r;$('rateField').style.display=r;$('rateHintWrap').style.display=r;
+ $('categoryField').style.display=t==='expense'?'flex':'none';$('salaryMonthField').style.display=t==='salary'?'flex':'none';updateHint();
+}
+document.querySelectorAll('#typeSeg button').forEach(b=>b.onclick=()=>setType(b.dataset.t));
+function openTransaction(type){
+ $('transactionForm').reset();$('editId').value='';rateTouched=false;
+ $('dateInput').value=dateNow();$('salaryMonthInput').value=curMonth();$('rateTxInput').value=monthRate(curMonth());
+ $('modalTitle').textContent='Thêm giao dịch';setType(type);$('transactionModal').classList.add('show');
+}
+function dateChanged(){if(!rateTouched)$('rateTxInput').value=monthRate(monthKey($('dateInput').value));updateHint()}
+function updateHint(){
+ if($('typeSelect').value!=='remit')return;const amt=Number($('amountInput').value)||0,r=Number($('rateTxInput').value)||0,cur=$('currencyInput').value;
+ $('rateHint').textContent=!amt||!r?'Nhập số tiền và tỷ giá để xem số tiền quy đổi.':cur==='KRW'?`${fmt(amt)} × ${fmtRate(r)} = ${fmt(amt*r,'VND')} gia đình nhận được`:`${fmt(amt,'VND')} ÷ ${fmtRate(r)} = ${fmt(amt/r)} đã trừ`;
+}
+function closeModal(){$('transactionModal').classList.remove('show')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+$('transactionForm').addEventListener('submit',e=>{
+ e.preventDefault();const type=$('typeSelect').value,amount=Number($('amountInput').value);
+ if(!amount||amount<=0){toast('Vui lòng nhập số tiền hợp lệ');return}
+ const id=$('editId').value||('tx_'+Date.now()+'_'+Math.random().toString(36).slice(2,7));
+ const t={id,type,date:$('dateInput').value,amount,currency:$('currencyInput').value,note:$('noteInput').value.trim()};
+ if(type==='remit'){const r=Number($('rateTxInput').value);if(!r||r<=0){toast('Vui lòng nhập tỷ giá hợp lệ');return}t.recipient=$('recipientInput').value;t.rate=r}
+ if(type==='expense')t.category=$('categoryInput').value;
+ if(type==='salary')t.salaryMonth=$('salaryMonthInput').value||monthKey(t.date);
+ const idx=state.transactions.findIndex(x=>x.id===id);if(idx>=0)state.transactions[idx]=t;else state.transactions.push(t);
+ closeModal();save();toast(idx>=0?'Đã cập nhật giao dịch':'Đã lưu giao dịch');
+});
+function editTransaction(id){
+ const t=state.transactions.find(x=>x.id===id);if(!t)return;openTransaction(t.type);rateTouched=true;
+ $('editId').value=t.id;$('modalTitle').textContent='Chỉnh sửa giao dịch';$('dateInput').value=t.date;$('amountInput').value=t.amount;$('currencyInput').value=t.currency;$('noteInput').value=t.note||'';
+ if(t.recipient)$('recipientInput').value=t.recipient;if(t.category)$('categoryInput').value=t.category;if(t.salaryMonth)$('salaryMonthInput').value=t.salaryMonth;
+ $('rateTxInput').value=t.rate||monthRate(monthKey(t.date));updateHint();
+}
+async function deleteTransaction(id){
+ if(!confirm('Bạn có chắc muốn xóa giao dịch này?'))return;
+ state.transactions=state.transactions.filter(t=>t.id!==id);save();
+ if(sb&&currentUser){const{error}=await sb.from('finance_transactions').delete().eq('id',id).eq('user_id',currentUser.id);if(error)toast('Lỗi xóa trên cloud: '+error.message)}
+ toast('Đã xóa giao dịch');
+}
+function saveRate(){const r=Number($('rateInput').value);if(!r||r<=0){toast('Tỷ giá không hợp lệ');return}state.rate=r;save();toast('Đã cập nhật tỷ giá mặc định')}
+let tt;function toast(m){const el=$('toast');el.textContent=m;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),2600)}
+function download(name,data,type){const b=new Blob([data],{type}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),500)}
+function exportJSON(){download('chung-finance-backup-'+dateNow()+'.json',JSON.stringify(state,null,2),'application/json');toast('Đã tạo bản sao lưu')}
+function importJSON(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.transactions))throw Error();if(!confirm('Nhập dữ liệu sẽ thay thế dữ liệu hiện tại. Tiếp tục?'))return;state={transactions:d.transactions,rate:Number(d.rate)||18,rates:d.rates||{}};save();toast('Đã nhập dữ liệu')}catch(err){toast('File sao lưu không hợp lệ')}e.target.value=''};r.readAsText(f)}
+function exportCSV(){const rows=[['Ngày','Loại','Số tiền','Tiền tệ','Tỷ giá áp dụng','Quy đổi VND','Người nhận','Danh mục','Tháng lương','Ghi chú'],...state.transactions.map(t=>[t.date,t.type,t.amount,t.currency,rateOf(t),Math.round(toVnd(t)),t.recipient||'',t.category||'',t.salaryMonth||'',t.note||''])];const csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');download('chung-finance-'+dateNow()+'.csv',csv,'text/csv;charset=utf-8');toast('Đã xuất lịch sử CSV')}
+async function clearData(){
+ if(!confirm('Xóa TOÀN BỘ giao dịch (cả trên cloud)? Hành động này không thể hoàn tác.'))return;
+ state.transactions=[];save();
+ if(sb&&currentUser){const{error}=await sb.from('finance_transactions').delete().eq('user_id',currentUser.id);if(error){toast('Lỗi xóa cloud: '+error.message);return}}
+ toast('Đã xóa dữ liệu');
+}
+renderAll();initAuth();
+</script>
+
+<!-- ===== 3D SKIN ===== -->
+<style id="fx3d">
+.shell{position:relative;z-index:1}
+.bg3d{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.bg3d span{position:absolute;border-radius:50%;
+ background:radial-gradient(circle at 30% 28%,#fff 0,var(--c) 38%,var(--d) 100%);
+ box-shadow:inset -14px -18px 36px #0003,0 40px 70px var(--s);opacity:.55;
+ transform:translate3d(calc(var(--mx,0)*var(--k)*1px),calc(var(--my,0)*var(--k)*1px),0)}
+.bg3d .a{--c:#8b8ef8;--d:#4338ca;--s:#5b5ef433;--k:-34;width:240px;height:240px;left:-70px;top:12%}
+.bg3d .b{--c:#fb9bb0;--d:#e11d48;--s:#e11d4826;--k:26;width:150px;height:150px;right:-30px;top:44%}
+.bg3d .c{--c:#6ee7b7;--d:#059669;--s:#05966926;--k:-18;width:100px;height:100px;left:46%;bottom:6%}
+
+.btn{box-shadow:0 4px 0 var(--brand-d),0 12px 20px rgba(91,94,244,.3);transition:transform .15s,box-shadow .15s,background .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--brand-d),0 16px 24px rgba(91,94,244,.34)}
+.btn:active{transform:translateY(4px);box-shadow:0 0 0 var(--brand-d),0 3px 6px rgba(91,94,244,.3)}
+.btn.s{box-shadow:0 3px 0 #dde1ee,0 8px 14px rgba(15,23,42,.06)}
+.btn.s:hover{box-shadow:0 5px 0 #dde1ee,0 12px 18px rgba(15,23,42,.08)}
+.btn.s:active{box-shadow:0 0 0 #dde1ee}
+.ib{transition:transform .15s,color .15s,border-color .15s}.ib:hover{transform:translateY(-2px) scale(1.06)}
+
+.card,.hero,.qa{position:relative;transform-style:preserve-3d;
+ transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateZ(var(--tz,0px));
+ transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s,border-color .15s;will-change:transform}
+.card:hover,.hero:hover,.qa:hover{--tz:14px}
+.card{box-shadow:var(--sx,0px) var(--sy,6px) 28px rgba(15,23,42,.08),0 1px 0 #fff inset,0 2px 0 var(--line)}
+.card:hover{box-shadow:var(--sx,0px) var(--sy,18px) 40px rgba(67,56,202,.16),0 1px 0 #fff inset,0 3px 0 var(--line)}
+.qa{box-shadow:0 4px 0 var(--line),0 10px 18px rgba(15,23,42,.06)}
+.qa:hover{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateZ(14px) translateY(-3px)}
+.qa:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.hero{box-shadow:var(--sx,0px) calc(var(--sy,14px) + 10px) 50px rgba(67,56,202,.34),0 2px 0 #ffffff26 inset}
+.card::before,.qa::before,.hero::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:radial-gradient(circle at var(--gx,50%) var(--gy,0%),#fff 0,transparent 55%);
+ mix-blend-mode:soft-light;opacity:var(--go,0);transition:opacity .3s}
+.kpi .ico{transform:translateZ(26px);box-shadow:0 8px 14px rgba(15,23,42,.12)}
+.kpi .val{transform:translateZ(14px)}
+.hero .big{padding-right:64px}
+
+.coin-wrap{position:absolute;right:20px;top:18px;width:54px;height:54px;perspective:500px;z-index:2}
+.coin{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:spin 5s linear infinite}
+.coin b{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:800;color:#7c4a03;
+ backface-visibility:hidden;background:radial-gradient(circle at 32% 28%,#fff6c4,#fbbf24 45%,#b45309);
+ box-shadow:inset 0 0 0 4px #fde68a99,inset -6px -8px 14px #92400e66,0 10px 20px #0005}
+.coin b+b{transform:rotateY(180deg)}
+@keyframes spin{to{transform:rotateY(360deg)}}
+
+@media(prefers-reduced-motion:no-preference){
+ .page.active{animation:pg .6s cubic-bezier(.2,.8,.2,1)}
+ @keyframes pg{from{opacity:0;transform:perspective(1000px) rotateX(7deg) translateY(22px)}}
+ .row{animation:rowin .55s cubic-bezier(.2,.8,.2,1) both}
+ .row:nth-child(2){animation-delay:.05s}.row:nth-child(3){animation-delay:.1s}.row:nth-child(4){animation-delay:.15s}
+ .row:nth-child(5){animation-delay:.2s}.row:nth-child(n+6){animation-delay:.25s}
+ @keyframes rowin{from{opacity:0;transform:perspective(600px) rotateX(-14deg) translateY(12px)}}
+ .bar{transform-origin:bottom;animation:grow 1s cubic-bezier(.2,.9,.2,1) both;box-shadow:4px 0 0 #00000026,0 8px 14px #00000020}
+ .bc:nth-child(2) .bar{animation-delay:.07s}.bc:nth-child(3) .bar{animation-delay:.14s}
+ .bc:nth-child(4) .bar{animation-delay:.21s}.bc:nth-child(5) .bar{animation-delay:.28s}.bc:nth-child(6) .bar{animation-delay:.35s}
+ @keyframes grow{from{transform:scaleY(0)}}
+ .modal{perspective:1200px}
+ .modal.show{animation:fi .25s}.modal.show .mb{animation:sheet .55s cubic-bezier(.2,.9,.25,1.08)}
+ @keyframes fi{from{opacity:0}}
+ @keyframes sheet{from{opacity:0;transform:translateY(60px) rotateX(-14deg) scale(.95)}}
+ .bg3d .a{animation:fl 9s ease-in-out infinite}.bg3d .b{animation:fl 11s ease-in-out -3s infinite}.bg3d .c{animation:fl 7s ease-in-out -5s infinite}
+ @keyframes fl{50%{margin-top:-26px;rotate:12deg}}
+ .tab svg{transition:transform .3s cubic-bezier(.2,.9,.3,1.4),filter .3s}
+ .tab.on svg{transform:translateY(-5px) scale(1.18);filter:drop-shadow(0 6px 5px #5b5ef455)}
+ .nb{transition:transform .2s,background .2s}.nb:hover{transform:translateX(4px)}
+}
+@media(prefers-reduced-motion:reduce){.coin{animation:none}}
+@media(hover:none){.card,.hero,.qa{will-change:auto}}
+</style>
+<script>
+(function(){
+ const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+ const bg=document.createElement('div');bg.className='bg3d';bg.innerHTML='<span class="a"></span><span class="b"></span><span class="c"></span>';
+ document.body.prepend(bg);
+ const hero=document.querySelector('.hero');
+ if(hero)hero.insertAdjacentHTML('beforeend','<div class="coin-wrap" aria-hidden="true"><div class="coin"><b>₩</b><b>₫</b></div></div>');
+ if(!fine||rm)return;
+ let last=null,raf=0;
+ const clear=el=>{if(el)['--rx','--ry','--sx','--sy','--gx','--gy','--go'].forEach(k=>el.style.removeProperty(k))};
+ document.addEventListener('pointermove',e=>{
+  if(raf)return;raf=requestAnimationFrame(()=>{raf=0;
+   document.body.style.setProperty('--mx',((e.clientX/innerWidth-.5)*2).toFixed(3));
+   document.body.style.setProperty('--my',((e.clientY/innerHeight-.5)*2).toFixed(3));
+   const el=e.target.closest&&e.target.closest('.card,.hero,.qa');
+   if(el!==last){clear(last);last=el}
+   if(!el)return;
+   const r=el.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+   const max=el.classList.contains('hero')?5:r.height>240?2.2:8;
+   el.style.setProperty('--ry',((px-.5)*2*max).toFixed(2)+'deg');
+   el.style.setProperty('--rx',(-(py-.5)*2*max).toFixed(2)+'deg');
+   el.style.setProperty('--sx',(-(px-.5)*24).toFixed(1)+'px');
+   el.style.setProperty('--sy',(14-(py-.5)*14).toFixed(1)+'px');
+   el.style.setProperty('--gx',(px*100).toFixed(0)+'%');
+   el.style.setProperty('--gy',(py*100).toFixed(0)+'%');
+   el.style.setProperty('--go','.5');
+  });
+ },{passive:true});
+ document.documentElement.addEventListener('mouseleave',()=>{clear(last);last=null});
+})();
+</script>
+</body>
+</html>
